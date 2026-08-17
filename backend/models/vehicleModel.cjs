@@ -7,7 +7,10 @@ class Vehicle {
       condition_notes, mileage, status = 'available',
       sample_image, fuel_type, transmission, body_type,
       number_of_owners, color, registration_number,
-      registration_state, insurance_valid_till
+      registration_state, insurance_valid_till,
+      registration_date, registered_owner_name, rc_number,
+      rc_expiry_date, fc_valid_till, insurance_provider,
+      insurance_policy_number, chassis_number, engine_number
     } = data;
 
     const [result] = await db.query(
@@ -15,13 +18,19 @@ class Vehicle {
        (owner_id, make, model, year, price, category_id, condition_notes, 
         mileage, status, sample_image, fuel_type, transmission, body_type,
         number_of_owners, color, registration_number, registration_state,
-        insurance_valid_till) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        insurance_valid_till, registration_date, registered_owner_name,
+        rc_number, rc_expiry_date, fc_valid_till, insurance_provider,
+        insurance_policy_number, chassis_number, engine_number) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [owner_id, make, model, year, price, category_id, condition_notes,
        mileage, status, sample_image, fuel_type || null, transmission || null,
        body_type || null, number_of_owners || null, color || null,
        registration_number || null, registration_state || null,
-       insurance_valid_till || null]
+       insurance_valid_till || null, registration_date || null,
+       registered_owner_name || null, rc_number || null,
+       rc_expiry_date || null, fc_valid_till || null,
+       insurance_provider || null, insurance_policy_number || null,
+       chassis_number || null, engine_number || null]
     );
     return result.insertId;
   }
@@ -53,6 +62,46 @@ class Vehicle {
       [vehicleId]
     );
     return rows;
+  }
+
+  // Selected feature values for this vehicle (from the Vehicle Features Master),
+  // grouped with their detail-type name for display - e.g. "AC: Automatic Climate Control"
+  static async getFeatures(vehicleId) {
+    const [rows] = await db.query(
+      `SELECT f.detail_type_id, t.name as detail_type_name, t.slug as detail_type_slug,
+              f.option_id, o.option_value
+       FROM vehicle_feature_values f
+       JOIN vehicle_detail_types t ON f.detail_type_id = t.id
+       JOIN vehicle_detail_options o ON f.option_id = o.id
+       WHERE f.vehicle_id = ?
+       ORDER BY t.name ASC`,
+      [vehicleId]
+    );
+    return rows;
+  }
+
+  // Replace all selected features for a vehicle in one go.
+  // featureSelections: [{ detail_type_id, option_id }, ...]
+  static async setFeatures(vehicleId, featureSelections) {
+    const conn = await db.getConnection();
+    try {
+      await conn.beginTransaction();
+      await conn.query('DELETE FROM vehicle_feature_values WHERE vehicle_id = ?', [vehicleId]);
+      for (const f of featureSelections) {
+        if (!f.detail_type_id || !f.option_id) continue;
+        await conn.query(
+          'INSERT INTO vehicle_feature_values (vehicle_id, detail_type_id, option_id) VALUES (?, ?, ?)',
+          [vehicleId, f.detail_type_id, f.option_id]
+        );
+      }
+      await conn.commit();
+      return true;
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
   }
 
   static async list(filters = {}) {
@@ -100,7 +149,10 @@ class Vehicle {
       'booking_date', 'booking_time', 'advance_flag',
       'advance_amount', 'asked_flag', 'sample_image',
       'fuel_type', 'transmission', 'body_type', 'number_of_owners',
-      'color', 'registration_number', 'registration_state', 'insurance_valid_till'
+      'color', 'registration_number', 'registration_state', 'insurance_valid_till',
+      'registration_date', 'registered_owner_name', 'rc_number', 'rc_expiry_date',
+      'fc_valid_till', 'insurance_provider', 'insurance_policy_number',
+      'chassis_number', 'engine_number'
     ];
     
     const updates = [];

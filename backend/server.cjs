@@ -26,6 +26,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes.cjs');
 const categoryRoutes = require('./routes/categoryRoutes.cjs');
 const dealerRoutes = require('./routes/dealerRoutes.cjs');
 const outwardRoutes = require('./routes/outwardRoutes.cjs');
+const vehicleDetailRoutes = require('./routes/vehicleDetailRoutes.cjs');
 
 // Mount routes
 app.use('/api/auth', authRoutes);
@@ -37,6 +38,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/dealers', dealerRoutes);
 app.use('/api/outward', outwardRoutes);
+app.use('/api/vehicle-details', vehicleDetailRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -7,28 +7,39 @@ const TRANSMISSIONS = ['Manual', 'Automatic'];
 const BODY_TYPES = ['Hatchback', 'Sedan', 'SUV', 'MUV', 'Coupe', 'Convertible', 'Pickup', 'Van'];
 const OWNER_COUNTS = ['1st Owner', '2nd Owner', '3rd Owner', '4th Owner or more'];
 
+const emptyFormData = () => ({
+  make: '',
+  model: '',
+  year: new Date().getFullYear(),
+  price: '',
+  category_id: '',
+  condition_notes: '',
+  mileage: '',
+  fuel_type: '',
+  transmission: '',
+  body_type: '',
+  number_of_owners: '',
+  color: '',
+  registration_number: '',
+  registration_state: '',
+  insurance_valid_till: '',
+  registration_date: '',
+  registered_owner_name: '',
+  rc_number: '',
+  rc_expiry_date: '',
+  fc_valid_till: '',
+  insurance_provider: '',
+  insurance_policy_number: '',
+  chassis_number: '',
+  engine_number: ''
+});
+
 const VehicleForm = ({ user }) => {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = Boolean(id);
 
-  const [formData, setFormData] = useState({
-    make: '',
-    model: '',
-    year: new Date().getFullYear(),
-    price: '',
-    category_id: '',
-    condition_notes: '',
-    mileage: '',
-    fuel_type: '',
-    transmission: '',
-    body_type: '',
-    number_of_owners: '',
-    color: '',
-    registration_number: '',
-    registration_state: '',
-    insurance_valid_till: ''
-  });
+  const [formData, setFormData] = useState(emptyFormData());
   const [categories, setCategories] = useState([]);
   const [existingThumbnail, setExistingThumbnail] = useState(null);
   const [sampleImage, setSampleImage] = useState(null);
@@ -60,6 +71,8 @@ const VehicleForm = ({ user }) => {
     }
   };
 
+  const dateOnly = (value) => (value ? String(value).slice(0, 10) : '');
+
   const loadVehicle = async () => {
     setPageLoading(true);
     try {
@@ -85,7 +98,16 @@ const VehicleForm = ({ user }) => {
           color: v.color || '',
           registration_number: v.registration_number || '',
           registration_state: v.registration_state || '',
-          insurance_valid_till: v.insurance_valid_till ? v.insurance_valid_till.slice(0, 10) : ''
+          insurance_valid_till: dateOnly(v.insurance_valid_till),
+          registration_date: dateOnly(v.registration_date),
+          registered_owner_name: v.registered_owner_name || '',
+          rc_number: v.rc_number || '',
+          rc_expiry_date: dateOnly(v.rc_expiry_date),
+          fc_valid_till: dateOnly(v.fc_valid_till),
+          insurance_provider: v.insurance_provider || '',
+          insurance_policy_number: v.insurance_policy_number || '',
+          chassis_number: v.chassis_number || '',
+          engine_number: v.engine_number || ''
         });
         setExistingThumbnail(v.sample_image);
       }
@@ -164,7 +186,7 @@ const VehicleForm = ({ user }) => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Make</label>
+            <label className="block text-sm font-medium text-gray-700">Company / Make</label>
             <input
               type="text"
               name="make"
@@ -191,7 +213,7 @@ const VehicleForm = ({ user }) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Year</label>
+            <label className="block text-sm font-medium text-gray-700">Year of Manufacture</label>
             <input
               type="number"
               name="year"
@@ -308,6 +330,12 @@ const VehicleForm = ({ user }) => {
                 placeholder="e.g., White"
               />
             </div>
+          </div>
+        </div>
+
+        <div className="pt-2 border-t">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">Registration &amp; RC</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">Registration Number</label>
               <input
@@ -330,6 +358,108 @@ const VehicleForm = ({ user }) => {
                 className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="e.g., Tamil Nadu"
               />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Date of Registration</label>
+              <input
+                type="date"
+                name="registration_date"
+                value={formData.registration_date}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Owner Name (as on RC)</label>
+              <input
+                type="text"
+                name="registered_owner_name"
+                value={formData.registered_owner_name}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Only shown to interested customers</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">RC Number</label>
+              <input
+                type="text"
+                name="rc_number"
+                value={formData.rc_number}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Only shown to interested customers</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">RC Expiry Date</label>
+              <input
+                type="date"
+                name="rc_expiry_date"
+                value={formData.rc_expiry_date}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">FC Valid Till</label>
+              <input
+                type="date"
+                name="fc_valid_till"
+                value={formData.fc_valid_till}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Chassis Number</label>
+              <input
+                type="text"
+                name="chassis_number"
+                value={formData.chassis_number}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Only shown to interested customers</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Engine Number</label>
+              <input
+                type="text"
+                name="engine_number"
+                value={formData.engine_number}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Only shown to interested customers</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-2 border-t">
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">Insurance</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Insurance Provider</label>
+              <input
+                type="text"
+                name="insurance_provider"
+                value={formData.insurance_provider}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g., ICICI Lombard"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Policy Number</label>
+              <input
+                type="text"
+                name="insurance_policy_number"
+                value={formData.insurance_policy_number}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Only shown to interested customers</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">Insurance Valid Till</label>
