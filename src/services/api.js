@@ -416,4 +416,72 @@ export const outwardService = {
   }
 };
 
+// Vehicle Details Master (categories) + Vehicle Features Master (options)
+export const vehicleDetailService = {
+  listTypes: async () => {
+    const response = await fetch(`${API_URL}/vehicle-details/types`);
+    return handleResponse(response);
+  },
+  listAllTypes: async () => {
+    const response = await fetch(`${API_URL}/vehicle-details/types/all`, { headers: getHeaders() });
+    return handleResponse(response);
+  },
+  createType: async (data) => {
+    const response = await fetch(`${API_URL}/vehicle-details/types`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+  },
+  updateType: async (id, data) => {
+    const response = await fetch(`${API_URL}/vehicle-details/types/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+  },
+  deleteType: async (id) => {
+    const response = await fetch(`${API_URL}/vehicle-details/types/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    return handleResponse(response);
+  },
+
+  listOptions: async (detailTypeId) => {
+    const qs = detailTypeId ? `?detailTypeId=${detailTypeId}` : '';
+    const response = await fetch(`${API_URL}/vehicle-details/options${qs}`);
+    return handleResponse(response);
+  },
+  listAllOptions: async () => {
+    const response = await fetch(`${API_URL}/vehicle-details/options/all`, { headers: getHeaders() });
+    return handleResponse(response);
+  },
+  createOption: async (data) => {
+    const response = await fetch(`${API_URL}/vehicle-details/options`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+  },
+  updateOption: async (id, data) => {
+    const response = await fetch(`${API_URL}/vehicle-details/options/${id}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+  },
+  deleteOption: async (id) => {
+    const response = await fetch(`${API_URL}/vehicle-details/options/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    return handleResponse(response);
+  }
+};
+
 export { setToken, getToken, removeToken };

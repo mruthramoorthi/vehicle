@@ -11,7 +11,10 @@ const createVehicle = async (req, res) => {
       make, model, year, price, category_id,
       condition_notes, mileage, status = 'available',
       fuel_type, transmission, body_type, number_of_owners,
-      color, registration_number, registration_state, insurance_valid_till
+      color, registration_number, registration_state, insurance_valid_till,
+      registration_date, registered_owner_name, rc_number, rc_expiry_date,
+      fc_valid_till, insurance_provider, insurance_policy_number,
+      chassis_number, engine_number
     } = req.body;
 
     // Validate required fields
@@ -52,7 +55,16 @@ const createVehicle = async (req, res) => {
       color,
       registration_number,
       registration_state,
-      insurance_valid_till: insurance_valid_till || null
+      insurance_valid_till: insurance_valid_till || null,
+      registration_date: registration_date || null,
+      registered_owner_name,
+      rc_number,
+      rc_expiry_date: rc_expiry_date || null,
+      fc_valid_till: fc_valid_till || null,
+      insurance_provider,
+      insurance_policy_number,
+      chassis_number,
+      engine_number
     });
 
     // Save sample image
@@ -128,6 +140,7 @@ const getVehicleDetail = async (req, res) => {
     const images = await Vehicle.getImages(id);
     const interestCounts = await Interest.getCounts(id);
     const interests = await Interest.getByVehicle(id);
+    const features = await Vehicle.getFeatures(id);
 
     // Check if user has expressed interest
     let hasInterested = false;
@@ -144,6 +157,7 @@ const getVehicleDetail = async (req, res) => {
       images,
       interestCounts,
       interests,
+      features,
       isOwner,
       hasInterested,
       showExpanded
@@ -155,6 +169,11 @@ const getVehicleDetail = async (req, res) => {
       delete response.condition_notes;
       delete response.mileage;
       delete response.registration_number;
+      delete response.rc_number;
+      delete response.chassis_number;
+      delete response.engine_number;
+      delete response.insurance_policy_number;
+      delete response.registered_owner_name;
     }
 
     res.json({
@@ -234,7 +253,10 @@ const updateVehicle = async (req, res) => {
       make, model, year, price, category_id,
       condition_notes, mileage,
       fuel_type, transmission, body_type, number_of_owners,
-      color, registration_number, registration_state, insurance_valid_till
+      color, registration_number, registration_state, insurance_valid_till,
+      registration_date, registered_owner_name, rc_number, rc_expiry_date,
+      fc_valid_till, insurance_provider, insurance_policy_number,
+      chassis_number, engine_number
     } = req.body;
 
     const vehicle = await Vehicle.findById(id);
@@ -263,7 +285,13 @@ const updateVehicle = async (req, res) => {
       make, model, year, price, category_id, condition_notes, mileage,
       fuel_type, transmission, body_type, number_of_owners,
       color, registration_number, registration_state,
-      insurance_valid_till: insurance_valid_till || null
+      insurance_valid_till: insurance_valid_till || null,
+      registration_date: registration_date || null,
+      registered_owner_name, rc_number,
+      rc_expiry_date: rc_expiry_date || null,
+      fc_valid_till: fc_valid_till || null,
+      insurance_provider, insurance_policy_number,
+      chassis_number, engine_number
     };
 
     // Sample image is optional on edit - only replace it if a new one was uploaded
@@ -425,6 +453,33 @@ const getVehicleViewers = async (req, res) => {
   }
 };
 
+// Replace this vehicle's selected feature values (from the Vehicle Features
+// Master). Body: { features: [{ detail_type_id, option_id }, ...] }
+const updateVehicleFeatures = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { features } = req.body;
+
+    if (!Array.isArray(features)) {
+      return res.status(400).json({ success: false, message: 'features must be an array' });
+    }
+
+    const vehicle = await Vehicle.findById(id);
+    if (!vehicle) {
+      return res.status(404).json({ success: false, message: 'Vehicle not found' });
+    }
+    if (vehicle.owner_id !== req.user.userId) {
+      return res.status(403).json({ success: false, message: 'You are not the owner of this listing' });
+    }
+
+    await Vehicle.setFeatures(id, features);
+    res.json({ success: true, message: 'Vehicle features updated' });
+  } catch (error) {
+    console.error('Update vehicle features error:', error);
+    res.status(500).json({ success: false, message: 'Failed to update vehicle features' });
+  }
+};
+
 module.exports = {
   createVehicle,
   getVehicles,
@@ -432,6 +487,7 @@ module.exports = {
   getVehicleViewers,
   updateVehicleStatus,
   updateVehicle,
+  updateVehicleFeatures,
   deleteVehicle,
   getMyListings,
   getPendingListings,

@@ -45,6 +45,13 @@ router.get(
   vehicleController.getVehicleViewers
 );
 
+router.put(
+  '/:id/features',
+  verifyToken,
+  authorizeRoles('owner', 'seller'),
+  vehicleController.updateVehicleFeatures
+);
+
 router.patch(
   '/:id/status',
   verifyToken,

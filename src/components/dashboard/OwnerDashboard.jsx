@@ -8,6 +8,8 @@ import ChatPanel from '../chat/ChatPanel';
 import CategoryManager from '../categories/CategoryManager';
 import DealerManager from '../dealers/DealerManager';
 import OutwardPage from '../outward/OutwardPage';
+import DetailTypeManager from '../vehicleDetails/DetailTypeManager';
+import FeatureOptionManager from '../vehicleDetails/FeatureOptionManager';
 import { vehicleService, offerService } from '../../services/api';
 
 const OwnerDashboard = ({ user, onLogout }) => {
@@ -184,6 +186,26 @@ const OwnerDashboard = ({ user, onLogout }) => {
             >
               Dealers
             </button>
+            <button
+              onClick={() => setActiveTab('detailTypes')}
+              className={`shrink-0 px-3 py-1 text-sm rounded ${
+                activeTab === 'detailTypes' 
+                  ? 'bg-blue-100 text-blue-700' 
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Vehicle Details Master
+            </button>
+            <button
+              onClick={() => setActiveTab('featureOptions')}
+              className={`shrink-0 px-3 py-1 text-sm rounded ${
+                activeTab === 'featureOptions' 
+                  ? 'bg-blue-100 text-blue-700' 
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              Vehicle Features Master
+            </button>
           </div>
         </div>
       </nav>
@@ -304,6 +326,14 @@ const OwnerDashboard = ({ user, onLogout }) => {
 
         {activeTab === 'dealers' && (
           <DealerManager />
+        )}
+
+        {activeTab === 'detailTypes' && (
+          <DetailTypeManager />
+        )}
+
+        {activeTab === 'featureOptions' && (
+          <FeatureOptionManager />
         )}
       </div>
     </div>

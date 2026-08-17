@@ -136,7 +136,9 @@ const VehicleDetail = () => {
           </div>
 
           {(vehicle.fuel_type || vehicle.transmission || vehicle.body_type || vehicle.color ||
-            vehicle.number_of_owners || vehicle.registration_state || vehicle.insurance_valid_till) && (
+            vehicle.number_of_owners || vehicle.registration_state || vehicle.insurance_valid_till ||
+            vehicle.registration_date || vehicle.rc_expiry_date || vehicle.fc_valid_till ||
+            vehicle.insurance_provider) && (
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 bg-gray-50 rounded">
               {vehicle.fuel_type && (
                 <div>
@@ -174,6 +176,30 @@ const VehicleDetail = () => {
                   <p className="font-medium">{vehicle.registration_state}</p>
                 </div>
               )}
+              {vehicle.registration_date && (
+                <div>
+                  <p className="text-xs text-gray-500">Date of Registration</p>
+                  <p className="font-medium">{new Date(vehicle.registration_date).toLocaleDateString()}</p>
+                </div>
+              )}
+              {vehicle.rc_expiry_date && (
+                <div>
+                  <p className="text-xs text-gray-500">RC Expiry</p>
+                  <p className="font-medium">{new Date(vehicle.rc_expiry_date).toLocaleDateString()}</p>
+                </div>
+              )}
+              {vehicle.fc_valid_till && (
+                <div>
+                  <p className="text-xs text-gray-500">FC Valid Till</p>
+                  <p className="font-medium">{new Date(vehicle.fc_valid_till).toLocaleDateString()}</p>
+                </div>
+              )}
+              {vehicle.insurance_provider && (
+                <div>
+                  <p className="text-xs text-gray-500">Insurance Provider</p>
+                  <p className="font-medium">{vehicle.insurance_provider}</p>
+                </div>
+              )}
               {vehicle.insurance_valid_till && (
                 <div>
                   <p className="text-xs text-gray-500">Insurance Valid Till</p>
@@ -197,6 +223,48 @@ const VehicleDetail = () => {
                 <div>
                   <p className="text-sm text-gray-500">Registration Number</p>
                   <p className="font-medium">{vehicle.registration_number}</p>
+                </div>
+              )}
+              {vehicle.registered_owner_name && (
+                <div>
+                  <p className="text-sm text-gray-500">Owner Name (as on RC)</p>
+                  <p className="font-medium">{vehicle.registered_owner_name}</p>
+                </div>
+              )}
+              {vehicle.rc_number && (
+                <div>
+                  <p className="text-sm text-gray-500">RC Number</p>
+                  <p className="font-medium">{vehicle.rc_number}</p>
+                </div>
+              )}
+              {vehicle.chassis_number && (
+                <div>
+                  <p className="text-sm text-gray-500">Chassis Number</p>
+                  <p className="font-medium">{vehicle.chassis_number}</p>
+                </div>
+              )}
+              {vehicle.engine_number && (
+                <div>
+                  <p className="text-sm text-gray-500">Engine Number</p>
+                  <p className="font-medium">{vehicle.engine_number}</p>
+                </div>
+              )}
+              {vehicle.insurance_policy_number && (
+                <div>
+                  <p className="text-sm text-gray-500">Insurance Policy Number</p>
+                  <p className="font-medium">{vehicle.insurance_policy_number}</p>
+                </div>
+              )}
+              {vehicle.features && vehicle.features.length > 0 && (
+                <div className="col-span-2">
+                  <p className="text-sm text-gray-500 mb-1">Vehicle Features</p>
+                  <div className="flex flex-wrap gap-2">
+                    {vehicle.features.map((f) => (
+                      <span key={f.detail_type_id} className="text-xs px-2 py-1 bg-blue-50 text-blue-700 rounded">
+                        {f.detail_type_name}: {f.option_value}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
               <div className="col-span-2">
